@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WiFi Speed Test</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:linear-gradient(135deg,#020617,#0f172a,#1e293b);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+text-align:center;
+background:rgba(255,255,255,0.05);
+padding:50px;
+border-radius:20px;
+backdrop-filter:blur(12px);
+box-shadow:0 0 40px rgba(0,0,0,0.6);
+}
+
+h1{
+margin-bottom:40px;
+letter-spacing:2px;
+}
+
+.speedometer{
+position:relative;
+width:260px;
+height:260px;
+margin:auto;
+border-radius:50%;
+background:radial-gradient(circle,#0f172a,#020617);
+border:10px solid rgba(255,255,255,0.08);
+box-shadow:inset 0 0 40px rgba(0,0,0,0.7);
+}
+
+.needle{
+position:absolute;
+width:4px;
+height:110px;
+background:#38bdf8;
+top:20px;
+left:50%;
+transform-origin:bottom center;
+transform:rotate(-90deg);
+transition:transform 0.2s ease-out;
+box-shadow:0 0 15px #38bdf8;
+}
+
+.center-dot{
+position:absolute;
+width:14px;
+height:14px;
+background:white;
+border-radius:50%;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+}
+
+.speed-text{
+margin-top:25px;
+font-size:42px;
+font-weight:bold;
+color:#38bdf8;
+}
+
+button{
+margin-top:35px;
+padding:15px 40px;
+font-size:18px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+background:linear-gradient(135deg,#06b6d4,#3b82f6);
+color:white;
+transition:0.2s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px #38bdf8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚡ WiFi Speed Test</h1>
+
+<div class="speedometer">
+
+<div class="needle" id="needle"></div>
+<div class="center-dot"></div>
+
+</div>
+
+<div class="speed-text">
+<span id="speed">0</span> Mbps
+</div>
+
+<button onclick="startTest()">Start Test</button>
+
+</div>
+
+<script>
+
+async function startTest(){
+
+const speedText = document.getElementById("speed")
+const needle = document.getElementById("needle")
+
+const file = "https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg"
+
+let startTime = performance.now()
+let downloaded = 0
+
+const response = await fetch(file)
+const reader = response.body.getReader()
+
+while(true){
+
+const {done,value} = await reader.read()
+
+if(done) break
+
+downloaded += value.length
+
+let time = (performance.now() - startTime)/1000
+let bits = downloaded*8
+
+let speed = bits/time/1024/1024
+
+speedText.textContent = speed.toFixed(1)
+
+let maxSpeed = 200
+let rotation = (speed/maxSpeed)*180 - 90
+
+needle.style.transform = `rotate(${rotation}deg)`
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
